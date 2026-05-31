@@ -338,7 +338,8 @@ h1, h2, h3, h4, h5, h6 {
 /* Custom Table Layout and Badges */
 .table-responsive {
     border-radius: 14px;
-    overflow: hidden;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
     border: 1px solid var(--card-border);
 }
 
@@ -549,6 +550,10 @@ h1, h2, h3, h4, h5, h6 {
         flex-direction: column;
         gap: 1rem;
         align-items: center;
+    }
+    
+    .custom-table {
+        min-width: 650px; /* Forces beautiful horizontal scrolling on mobile port layouts */
     }
 }
 
