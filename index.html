@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuraExpense - Premium Expense Dashboard</title>
+    
+    <!-- Meta tags for SEO -->
+    <meta name="description" content="Manage, categorize, and visualize your monthly budgets and expenses with real-time analytics and charts using AuraExpense.">
+    <meta name="keywords" content="expense tracker, budgeting tool, personal finance, visual analytics, glassmorphic dashboard">
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Custom CSS Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- Authentication Entry Container -->
+    <section class="auth-container" id="auth-container">
+        <article class="auth-card">
+            <div class="text-center mb-4">
+                <h2 class="text-gradient-primary m-0 fs-3" id="auth-title">Welcome to AuraExpense</h2>
+                <p class="auth-subtitle" id="auth-subtitle-text">Please sign in to access your dashboard</p>
+            </div>
+            
+            <div class="alert alert-danger d-none" id="auth-alert" role="alert">
+                Incorrect credentials. Please try again.
+            </div>
+            
+            <form id="auth-form" novalidate>
+                <div class="mb-3">
+                    <label for="auth-email" class="form-label">Email Address</label>
+                    <input type="email" class="form-control" id="auth-email" placeholder="you@example.com" required>
+                    <div class="invalid-feedback">Enter a valid email id.</div>
+                </div>
+                <div class="mb-4">
+                    <label for="auth-password" class="form-label">Password</label>
+                    <input type="password" class="form-control" id="auth-password" placeholder="••••••••" required>
+                    <div class="invalid-feedback">Password is required (min 6 characters).</div>
+                </div>
+                
+                <button type="submit" class="btn btn-premium-primary w-100 py-2 mb-3" id="btn-auth-submit">Sign In</button>
+                
+                <div class="text-center small text-secondary">
+                    <span id="auth-toggle-msg">Don't have an account?</span> 
+                    <a class="auth-toggle-link" id="auth-toggle-btn">Sign Up</a>
+                </div>
+            </form>
+        </article>
+    </section>
+
+    <!-- Main Dynamic Workspace Container -->
+    <main class="container my-4 d-none" id="main-content">
+        
+        <!-- Header & Nav controls -->
+        <header class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4 gap-3">
+            <div class="d-flex align-items-center gap-2">
+                <div>
+                    <h1 class="text-gradient-primary m-0 fs-2" id="app-title">AuraExpense</h1>
+                    <p class="text-secondary m-0 small">Refined Wealth Tracking & Visual Analytics</p>
+                </div>
+            </div>
+            
+            <div class="d-flex flex-wrap gap-2 align-items-center justify-content-center justify-content-md-end">
+                <!-- User Profile Pill widget -->
+                <div class="profile-pill d-none" id="user-profile-pill">
+                    <div class="profile-avatar" id="user-profile-avatar">U</div>
+                    <span class="profile-email" id="user-profile-email">user@example.com</span>
+                    <button class="btn-signout" id="btn-signout" title="Sign Out of Ledger" aria-label="Sign Out">
+                        <i data-lucide="log-out" style="width: 14px; height: 14px;"></i>
+                    </button>
+                </div>
+
+                <!-- Month selector tool -->
+                <div class="month-selector" id="month-navigation">
+                    <button id="prev-month-btn" aria-label="Previous Month">
+                        <i data-lucide="chevron-left" style="width: 18px; height: 18px;"></i>
+                    </button>
+                    <span id="current-month-display">May 2026</span>
+                    <button id="next-month-btn" aria-label="Next Month">
+                        <i data-lucide="chevron-right" style="width: 18px; height: 18px;"></i>
+                    </button>
+                </div>
+                
+                <!-- Quick action utility controls -->
+                <div class="btn-group">
+                    <button class="btn btn-premium-secondary" id="btn-open-budget" data-bs-toggle="modal" data-bs-target="#budgetModal" title="Adjust Budget Limit">
+                        <i data-lucide="piggy-bank" class="me-1" style="width: 16px; height: 16px;"></i> Budget
+                    </button>
+                    <button class="btn btn-premium-secondary" id="btn-open-categories" data-bs-toggle="modal" data-bs-target="#categoryModal" title="Manage Category Customizations">
+                        <i data-lucide="tags" class="me-1" style="width: 16px; height: 16px;"></i> Categories
+                    </button>
+                    <button class="btn btn-premium-secondary" id="btn-open-backup" data-bs-toggle="modal" data-bs-target="#backupModal" title="Export or Import Expense JSON Database">
+                        <i data-lucide="database" class="me-1" style="width: 16px; height: 16px;"></i> Data
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- KPI Cards Row -->
+        <section class="row g-3 mb-4" id="stats-panel" aria-label="Dashboard Indicators">
+            <!-- Total Spent Stat -->
+            <div class="col-6 col-lg-3">
+                <article class="glass-card metric-card metric-spent h-100" id="card-spent">
+                    <div class="metric-header">
+                        <span class="metric-title">Total Spent</span>
+                        <div class="metric-icon-wrapper">
+                            <i data-lucide="trending-up" style="width: 20px; height: 20px;"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="metric-value" id="val-total-spent">₹0.00</div>
+                        <div class="metric-sub" id="sub-spent-trend">
+                            <i data-lucide="info" style="width: 12px; height: 12px;"></i>
+                            <span>Calculated for this month</span>
+                        </div>
+                    </div>
+                </article>
+            </div>
+            
+            <!-- Budget Stat -->
+            <div class="col-6 col-lg-3">
+                <article class="glass-card metric-card metric-budget h-100" id="card-budget">
+                    <div class="metric-header">
+                        <span class="metric-title">Remaining Budget</span>
+                        <div class="metric-icon-wrapper">
+                            <i data-lucide="pie-chart" style="width: 20px; height: 20px;"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="metric-value" id="val-remaining-budget">₹0.00</div>
+                        <div class="budget-progress-container">
+                            <div class="d-flex justify-content-between text-secondary small mb-1" style="font-size: 0.75rem;">
+                                <span id="budget-progress-percent">0% Used</span>
+                                <span id="budget-cap-display">Limit: ₹0</span>
+                            </div>
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill safe" id="budget-progress-bar" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>
+            
+            <!-- Daily Average Stat -->
+            <div class="col-6 col-lg-3">
+                <article class="glass-card metric-card metric-average h-100" id="card-average">
+                    <div class="metric-header">
+                        <span class="metric-title">Daily Average</span>
+                        <div class="metric-icon-wrapper">
+                            <i data-lucide="calendar" style="width: 20px; height: 20px;"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="metric-value" id="val-daily-average">₹0.00</div>
+                        <div class="metric-sub" id="sub-average-details">
+                            <i data-lucide="clock" style="width: 12px; height: 12px;"></i>
+                            <span id="days-count-display">0 active days</span>
+                        </div>
+                    </div>
+                </article>
+            </div>
+            
+            <!-- Top Category Stat -->
+            <div class="col-6 col-lg-3">
+                <article class="glass-card metric-card metric-top-category h-100" id="card-top-category">
+                    <div class="metric-header">
+                        <span class="metric-title">Top Category</span>
+                        <div class="metric-icon-wrapper">
+                            <i data-lucide="award" style="width: 20px; height: 20px;"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="metric-value text-truncate" id="val-top-category">None</div>
+                        <div class="metric-sub" id="sub-top-category-amount">
+                            <i data-lucide="dollar-sign" style="width: 12px; height: 12px;"></i>
+                            <span>₹0.00 spent here</span>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- Main Visual Grid: Left Layout (Forms & Customizers) - Right Layout (Charts) -->
+        <section class="row g-4 mb-4" id="main-content-grid">
+            <!-- Left Side: Forms -->
+            <div class="col-12 col-lg-5 d-flex flex-column gap-4">
+                
+                <!-- Expense Input Form -->
+                <article class="glass-card flex-grow-1" id="expense-input-card">
+                    <h2 class="h5 mb-3 text-gradient-primary d-flex align-items-center gap-2">
+                        <i data-lucide="plus-circle" style="width: 20px; height: 20px;"></i>
+                        <span id="form-action-title">Record New Expense</span>
+                    </h2>
+                    
+                    <form id="expense-form" novalidate>
+                        <!-- Hidden ID field for editing state -->
+                        <input type="hidden" id="expense-id">
+                        
+                        <div class="mb-3">
+                            <label for="expense-date" class="form-label">Transaction Date</label>
+                            <input type="date" class="form-control" id="expense-date" required>
+                            <div class="invalid-feedback">Please select a valid date.</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="expense-description" class="form-label">Description / Merchant</label>
+                            <input type="text" class="form-control" id="expense-description" placeholder="e.g. Starbucks, Gas Station, Netflix" required>
+                            <div class="invalid-feedback">Please enter a description.</div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <label for="expense-amount" class="form-label">Amount (₹)</label>
+                                <input type="number" class="form-control" id="expense-amount" placeholder="0.00" step="0.01" min="0.01" required>
+                                <div class="invalid-feedback">Please input an amount > 0.</div>
+                            </div>
+                            <div class="col-6">
+                                <label for="expense-category" class="form-label">Category</label>
+                                <select class="form-select" id="expense-category" required>
+                                    <option value="" disabled selected>Select</option>
+                                    <!-- Dynamic categories loaded via app.js -->
+                                </select>
+                                <div class="invalid-feedback">Select a category.</div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex gap-2 justify-content-end mt-4">
+                            <button type="button" class="btn btn-premium-secondary d-none" id="btn-cancel-edit">Cancel</button>
+                            <button type="submit" class="btn btn-premium-primary w-100" id="btn-submit-expense">Add Expense</button>
+                        </div>
+                    </form>
+                </article>
+            </div>
+            
+            <!-- Right Side: Dual Visualizations -->
+            <div class="col-12 col-lg-7 d-flex flex-column gap-4">
+                
+                <!-- Chart panels in a tabbed or double stack format -->
+                <article class="glass-card" id="analytics-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h5 m-0 text-gradient-cyan d-flex align-items-center gap-2">
+                            <i data-lucide="bar-chart-3" style="width: 20px; height: 20px;"></i>
+                            <span>Visual Expenses Breakdown</span>
+                        </h2>
+                        
+                        <!-- Mini controls to toggle chart types -->
+                        <div class="nav nav-pills" id="chart-tabs" role="tablist">
+                            <button class="nav-link active py-1 px-3 small btn-premium-primary text-white me-2 border-0" id="category-tab" data-bs-toggle="tab" data-bs-target="#category-pane" type="button" role="tab" style="font-size: 0.75rem; border-radius: 6px;">Category Share</button>
+                            <button class="nav-link py-1 px-3 small btn-premium-secondary text-white border-0" id="trend-tab" data-bs-toggle="tab" data-bs-target="#trend-pane" type="button" role="tab" style="font-size: 0.75rem; border-radius: 6px;">6-Month Trends</button>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="chart-tab-contents">
+                        <!-- Category share Doughnut Chart container -->
+                        <div class="tab-pane fade show active" id="category-pane" role="tabpanel" tabindex="0">
+                            <div class="chart-container-wrapper d-flex align-items-center justify-content-center">
+                                <canvas id="categoryChart"></canvas>
+                                <div id="no-category-chart-placeholder" class="text-center text-secondary py-5 d-none">
+                                    <i data-lucide="pie-chart" class="mb-2" style="width: 48px; height: 48px; opacity: 0.5;"></i>
+                                    <p class="m-0">No expenses recorded for this month</p>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Trend Line Chart container -->
+                        <div class="tab-pane fade" id="trend-pane" role="tabpanel" tabindex="0">
+                            <div class="chart-container-wrapper">
+                                <canvas id="trendChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- Bottom Transaction List Table Section -->
+        <section class="glass-card" id="transactions-section">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-stretch align-items-md-center gap-3 mb-4">
+                <div>
+                    <h2 class="h5 m-0 text-gradient-primary d-flex align-items-center gap-2">
+                        <i data-lucide="list-ordered" style="width: 20px; height: 20px;"></i>
+                        <span>Transaction Ledger</span>
+                    </h2>
+                    <p class="text-secondary m-0 small">Review, filter, and export detailed list of historical payments</p>
+                </div>
+                
+                <!-- Live Filters -->
+                <div class="d-flex flex-wrap gap-2 flex-grow-1 flex-md-grow-0 justify-content-md-end">
+                    <input type="text" class="form-control form-control-sm" id="filter-search" placeholder="Search description..." style="max-width: 180px;">
+                    <select class="form-select form-select-sm" id="filter-category" style="max-width: 140px;">
+                        <option value="">All Categories</option>
+                        <!-- Dynamic filter selections filled via JS -->
+                    </select>
+                </div>
+            </div>
+
+            <!-- Custom Data Table -->
+            <div class="table-responsive">
+                <table class="table custom-table" id="expenses-table" aria-describedby="ledger-desc">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="sortable-header" id="th-date" data-sort="date">
+                                Date <span class="sort-icon" id="sort-icon-date">↕</span>
+                            </th>
+                            <th scope="col" class="sortable-header" id="th-description" data-sort="description">
+                                Description <span class="sort-icon" id="sort-icon-description">↕</span>
+                            </th>
+                            <th scope="col" class="sortable-header" id="th-category" data-sort="category">
+                                Category <span class="sort-icon" id="sort-icon-category">↕</span>
+                            </th>
+                            <th scope="col" class="sortable-header" id="th-amount" data-sort="amount">
+                                Amount (₹) <span class="sort-icon" id="sort-icon-amount">↕</span>
+                            </th>
+                            <th scope="col" class="text-end" id="th-actions">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="expenses-tbody">
+                        <!-- Dynamic entries populated via JS -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <p id="ledger-desc" class="visually-hidden">Table showing dates, descriptions, categories, amounts, and edit/delete triggers for all records in the active month.</p>
+
+            <!-- Table empty state -->
+            <div id="table-empty-state" class="text-center text-secondary py-5 d-none">
+                <i data-lucide="receipt" class="mb-2" style="width: 48px; height: 48px; opacity: 0.5;"></i>
+                <h3 class="h6">No Transactions Found</h3>
+                <p class="small text-muted">Try adding an expense above or adjusting your search queries.</p>
+            </div>
+
+            <!-- Custom Pagination Panel -->
+            <div class="custom-pagination" id="pagination-panel">
+                <div class="pagination-info" id="pagination-details">Showing 0-0 of 0 items</div>
+                <div class="custom-pagination-buttons">
+                    <button class="btn btn-premium-secondary btn-sm" id="btn-page-prev">
+                        <i data-lucide="chevron-left" style="width: 14px; height: 14px;"></i> Previous
+                    </button>
+                    <button class="btn btn-premium-secondary btn-sm" id="btn-page-next">
+                        Next <i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal 1: Adjust Budget Limit -->
+    <div class="modal fade" id="budgetModal" tabindex="-1" aria-labelledby="budgetModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modal-content-glass">
+                <div class="modal-header modal-header-glass">
+                    <h3 class="modal-title h5 text-gradient-primary d-flex align-items-center gap-2" id="budgetModalLabel">
+                        <i data-lucide="piggy-bank"></i> Adjust Monthly Budget
+                    </h3>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label for="input-budget-limit" class="form-label">Budget Allowance for Selected Month (₹)</label>
+                        <input type="number" class="form-control" id="input-budget-limit" placeholder="e.g. 1500" min="0" step="10">
+                        <span class="text-muted small mt-1 d-block">Set budget to 0 to disable monitoring indicators.</span>
+                    </div>
+                </div>
+                <div class="modal-footer modal-footer-glass">
+                    <button type="button" class="btn btn-premium-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-premium-primary" id="btn-save-budget">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 2: Manage Categories -->
+    <div class="modal fade" id="categoryModal" tabindex="-1" aria-labelledby="categoryModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modal-content-glass">
+                <div class="modal-header modal-header-glass">
+                    <h3 class="modal-title h5 text-gradient-primary d-flex align-items-center gap-2" id="categoryModalLabel">
+                        <i data-lucide="tags"></i> Category Customizations
+                    </h3>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-4">
+                        <h4 class="h6 mb-3 text-secondary">Add New Category</h4>
+                        <form id="add-category-form" class="row g-2 align-items-end">
+                            <div class="col-7">
+                                <label for="input-cat-name" class="visually-hidden">Category Name</label>
+                                <input type="text" class="form-control form-control-sm" id="input-cat-name" placeholder="Category Name..." required>
+                            </div>
+                            <div class="col-2">
+                                <label for="input-cat-color" class="visually-hidden">Color</label>
+                                <input type="color" class="form-control form-control-sm p-1" id="input-cat-color" value="#8b5cf6" style="height: 38px;">
+                            </div>
+                            <div class="col-3">
+                                <button type="submit" class="btn btn-premium-primary btn-sm w-100 h-100">Add</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div>
+                        <h4 class="h6 mb-3 text-secondary">Current Categories</h4>
+                        <div id="categories-management-list" style="max-height: 200px; overflow-y: auto;">
+                            <!-- Category items loaded dynamically via JS -->
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer modal-footer-glass">
+                    <button type="button" class="btn btn-premium-secondary" data-bs-dismiss="modal">Done</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 3: Data Import / Export Module -->
+    <div class="modal fade" id="backupModal" tabindex="-1" aria-labelledby="backupModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modal-content-glass">
+                <div class="modal-header modal-header-glass">
+                    <h3 class="modal-title h5 text-gradient-primary d-flex align-items-center gap-2" id="backupModalLabel">
+                        <i data-lucide="database"></i> Data Backup Management
+                    </h3>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-4">
+                        <h4 class="h6 mb-2 text-secondary">Download Vault Backup</h4>
+                        <p class="small text-muted">Instantly save all current dynamic categories, custom budget values, and recorded transactions to a single backup JSON file.</p>
+                        <button class="btn btn-premium-primary w-100" id="btn-export-json">
+                            <i data-lucide="download" class="me-1" style="width: 16px; height: 16px;"></i> Export JSON Database
+                        </button>
+                    </div>
+                    
+                    <hr style="border-color: rgba(255,255,255,0.1);">
+                    
+                    <div>
+                        <h4 class="h6 mb-2 text-secondary">Restore Ledger Database</h4>
+                        <p class="small text-muted text-warning">Caution: Uploading a dynamic backup file will overwrite existing statistics stored in your browser's local state.</p>
+                        <input type="file" class="form-control form-control-sm mb-2" id="input-import-file" accept=".json">
+                        <button class="btn btn-premium-danger w-100" id="btn-import-json">
+                            <i data-lucide="upload" class="me-1" style="width: 16px; height: 16px;"></i> Restore from File
+                        </button>
+                        <div id="import-error" class="text-danger small mt-2 d-none">Import Error! Please verify file integrity.</div>
+                        <div id="import-success" class="text-success small mt-2 d-none">Database successfully restored!</div>
+                    </div>
+                </div>
+                <div class="modal-footer modal-footer-glass">
+                    <button type="button" class="btn btn-premium-secondary" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JavaScript CDN bundle (includes Popper.js) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Chart.js CDN for visual data graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Lucide Icons CDN Script -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Custom Application Javascript file -->
+    <script src="app.js"></script>
+</body>
+</html>

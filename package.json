@@ -1,0 +1,19 @@
+{
+  "name": "aura-expense-tracker",
+  "version": "1.0.0",
+  "description": "A responsive premium expense tracking web application with interactive charts and glassmorphism styling.",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx -y http-server -p 3000",
+    "dev": "npx -y http-server -p 3000 -c-1"
+  },
+  "keywords": [
+    "expense-tracker",
+    "budget",
+    "charts",
+    "glassmorphism",
+    "finance"
+  ],
+  "author": "AuraExpense Team",
+  "license": "MIT"
+}
